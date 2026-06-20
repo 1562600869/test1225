@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赛鸽档案与比赛成绩管理系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>赛鸽档案与比赛成绩管理系统</h1>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="owners">鸽主管理</button>
+            <button class="tab-btn" data-tab="pigeons">鸽子档案</button>
+            <button class="tab-btn" data-tab="races">比赛管理</button>
+            <button class="tab-btn" data-tab="registrations">参赛报名</button>
+            <button class="tab-btn" data-tab="results">成绩录入</button>
+            <button class="tab-btn" data-tab="ranking">成绩排名</button>
+        </nav>
+
+        <main>
+            <section id="owners" class="tab-content active">
+                <div class="section-header">
+                    <h2>鸽主管理</h2>
+                    <button class="btn-primary" onclick="openOwnerModal()">新增鸽主</button>
+                </div>
+                <div class="table-wrapper">
+                    <table id="owners-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>昵称</th>
+                                <th>手机号</th>
+                                <th>棚舍地址</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="pigeons" class="tab-content">
+                <div class="section-header">
+                    <h2>鸽子档案</h2>
+                    <button class="btn-primary" onclick="openPigeonModal()">新增鸽子</button>
+                </div>
+                <div class="table-wrapper">
+                    <table id="pigeons-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>环号</th>
+                                <th>性别</th>
+                                <th>羽色</th>
+                                <th>出生年份</th>
+                                <th>归属鸽主</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="races" class="tab-content">
+                <div class="section-header">
+                    <h2>比赛管理</h2>
+                    <button class="btn-primary" onclick="openRaceModal()">新增赛事</button>
+                </div>
+                <div class="table-wrapper">
+                    <table id="races-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>赛事名</th>
+                                <th>放飞日期</th>
+                                <th>放飞地点</th>
+                                <th>距离(km)</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="registrations" class="tab-content">
+                <div class="section-header">
+                    <h2>参赛报名</h2>
+                    <div>
+                        <label>选择赛事：</label>
+                        <select id="race-select-reg" onchange="loadRegistrations()"></select>
+                        <button class="btn-primary" onclick="openRegistrationModal()">新增报名</button>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table id="registrations-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>环号</th>
+                                <th>性别</th>
+                                <th>羽色</th>
+                                <th>鸽主</th>
+                                <th>手机号</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="results" class="tab-content">
+                <div class="section-header">
+                    <h2>成绩录入</h2>
+                    <div>
+                        <label>选择赛事：</label>
+                        <select id="race-select-result" onchange="loadResultsForEntry()"></select>
+                        <button class="btn-primary" onclick="openResultModal()">录入成绩</button>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table id="results-table">
+                        <thead>
+                            <tr>
+                                <th>排名</th>
+                                <th>环号</th>
+                                <th>性别</th>
+                                <th>羽色</th>
+                                <th>鸽主</th>
+                                <th>归巢时间(秒)</th>
+                                <th>速度(米/分)</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="ranking" class="tab-content">
+                <div class="section-header">
+                    <h2>成绩排名</h2>
+                    <div>
+                        <label>选择赛事：</label>
+                        <select id="race-select-rank" onchange="loadRanking()"></select>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table id="ranking-table">
+                        <thead>
+                            <tr>
+                                <th>排名</th>
+                                <th>环号</th>
+                                <th>性别</th>
+                                <th>羽色</th>
+                                <th>鸽主</th>
+                                <th>手机号</th>
+                                <th>归巢时间(秒)</th>
+                                <th>速度(米/分)</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="owner-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="owner-modal-title">新增鸽主</h3>
+                <button class="close-btn" onclick="closeModal('owner-modal')">&times;</button>
+            </div>
+            <form id="owner-form" onsubmit="saveOwner(event)">
+                <input type="hidden" id="owner-id">
+                <div class="form-group">
+                    <label>昵称 <span class="required">*</span></label>
+                    <input type="text" id="owner-nickname" required>
+                </div>
+                <div class="form-group">
+                    <label>手机号 <span class="required">*</span></label>
+                    <input type="text" id="owner-phone" required>
+                </div>
+                <div class="form-group">
+                    <label>棚舍地址 <span class="required">*</span></label>
+                    <input type="text" id="owner-address" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('owner-modal')">取消</button>
+                    <button type="submit" class="btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="pigeon-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="pigeon-modal-title">新增鸽子</h3>
+                <button class="close-btn" onclick="closeModal('pigeon-modal')">&times;</button>
+            </div>
+            <form id="pigeon-form" onsubmit="savePigeon(event)">
+                <input type="hidden" id="pigeon-id">
+                <div class="form-group">
+                    <label>环号 <span class="required">*</span></label>
+                    <input type="text" id="pigeon-ring" required>
+                </div>
+                <div class="form-group">
+                    <label>性别 <span class="required">*</span></label>
+                    <select id="pigeon-gender" required>
+                        <option value="雄">雄</option>
+                        <option value="雌">雌</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>羽色 <span class="required">*</span></label>
+                    <select id="pigeon-plumage" required>
+                        <option value="灰">灰</option>
+                        <option value="白">白</option>
+                        <option value="花">花</option>
+                        <option value="黑">黑</option>
+                        <option value="绛">绛</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>出生年份 <span class="required">*</span></label>
+                    <input type="number" id="pigeon-year" min="1900" max="2100" required>
+                </div>
+                <div class="form-group">
+                    <label>归属鸽主 <span class="required">*</span></label>
+                    <select id="pigeon-owner" required></select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('pigeon-modal')">取消</button>
+                    <button type="submit" class="btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="race-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="race-modal-title">新增赛事</h3>
+                <button class="close-btn" onclick="closeModal('race-modal')">&times;</button>
+            </div>
+            <form id="race-form" onsubmit="saveRace(event)">
+                <input type="hidden" id="race-id">
+                <div class="form-group">
+                    <label>赛事名 <span class="required">*</span></label>
+                    <input type="text" id="race-name" required>
+                </div>
+                <div class="form-group">
+                    <label>放飞日期 <span class="required">*</span></label>
+                    <input type="date" id="race-date" required>
+                </div>
+                <div class="form-group">
+                    <label>放飞地点 <span class="required">*</span></label>
+                    <input type="text" id="race-location" required>
+                </div>
+                <div class="form-group">
+                    <label>距离(km) <span class="required">*</span></label>
+                    <input type="number" id="race-distance" min="1" required>
+                </div>
+                <div class="form-group" id="race-status-group">
+                    <label>状态 <span class="required">*</span></label>
+                    <select id="race-status" required>
+                        <option value="报名中">报名中</option>
+                        <option value="已放飞">已放飞</option>
+                        <option value="已结束">已结束</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('race-modal')">取消</button>
+                    <button type="submit" class="btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="registration-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新增报名</h3>
+                <button class="close-btn" onclick="closeModal('registration-modal')">&times;</button>
+            </div>
+            <form id="registration-form" onsubmit="saveRegistration(event)">
+                <div class="form-group">
+                    <label>选择赛事 <span class="required">*</span></label>
+                    <select id="reg-race" required></select>
+                </div>
+                <div class="form-group">
+                    <label>选择鸽子 <span class="required">*</span></label>
+                    <select id="reg-pigeon" required></select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('registration-modal')">取消</button>
+                    <button type="submit" class="btn-primary">报名</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="result-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>录入成绩</h3>
+                <button class="close-btn" onclick="closeModal('result-modal')">&times;</button>
+            </div>
+            <form id="result-form" onsubmit="saveResult(event)">
+                <div class="form-group">
+                    <label>选择赛事 <span class="required">*</span></label>
+                    <select id="result-race" onchange="loadRegistrationsForResult()" required></select>
+                </div>
+                <div class="form-group">
+                    <label>选择参赛鸽 <span class="required">*</span></label>
+                    <select id="result-registration" required></select>
+                </div>
+                <div class="form-group">
+                    <label>归巢时间(秒) <span class="required">*</span></label>
+                    <input type="number" id="result-time" min="1" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('result-modal')">取消</button>
+                    <button type="submit" class="btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:7193/api';
+        let owners = [];
+        let pigeons = [];
+        let races = [];
+        let currentRaceId = null;
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.dataset.tab;
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(tab).classList.add('active');
+                
+                if (tab === 'owners') loadOwners();
+                else if (tab === 'pigeons') loadPigeons();
+                else if (tab === 'races') loadRaces();
+                else if (tab === 'registrations') initRegistrationTab();
+                else if (tab === 'results') initResultTab();
+                else if (tab === 'ranking') initRankingTab();
+            });
+        });
+
+        async function apiRequest(url, method = 'GET', data = null) {
+            const options = {
+                method,
+                headers: { 'Content-Type': 'application/json' }
+            };
+            if (data) options.body = JSON.stringify(data);
+            const res = await fetch(API_BASE + url, options);
+            const result = await res.json();
+            if (!res.ok) throw new Error(result.error || '请求失败');
+            return result;
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + (isError ? 'error' : 'success');
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        }
+
+        function openModal(id) {
+            document.getElementById(id).style.display = 'block';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        document.querySelectorAll('.modal').forEach(m => {
+            m.addEventListener('click', (e) => {
+                if (e.target === m) m.style.display = 'none';
+            });
+        });
+
+        async function loadOwners() {
+            try {
+                owners = await apiRequest('/owners');
+                const tbody = document.querySelector('#owners-table tbody');
+                tbody.innerHTML = owners.map(o => `
+                    <tr>
+                        <td>${o.id}</td>
+                        <td>${escapeHtml(o.nickname)}</td>
+                        <td>${escapeHtml(o.phone)}</td>
+                        <td>${escapeHtml(o.address)}</td>
+                        <td>
+                            <button class="btn-sm" onclick="editOwner(${o.id})">编辑</button>
+                            <button class="btn-sm btn-danger" onclick="deleteOwner(${o.id})">删除</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                showToast(e.message, true);
+            }
+        }
+
+        function openOwnerModal() {
+            document.getElementById('owner-modal-title').textContent = '新增鸽主';
+            document.getElementById('owner-form').reset();
+            document.getElementById('owner-id').value = '';
+            openModal('owner-modal');
+        }
+
+        function editOwner(id) {
+            const o = owners.find(x => x.id === id);
+            if (!o) return;
+            document.getElementById('owner-modal-title').textContent = '编辑鸽主';
+            document.getElementById('owner-id').value = o.id;
+            document.getElementById('owner-nickname').value = o.nickname;
+            document.getElementById('owner-phone').value = o.phone;
+            document.getElementById('owner-address').value = o.address;
+            openModal('owner-modal');
+        }
+
+        async function saveOwner(e) {
+            e.preventDefault();
+            const id = document.getElementById('owner-id').value;
+            const data = {
+                nickname: document.getElementById('owner-nickname').value.trim(),
+                phone: document.getElementById('owner-phone').value.trim(),
+                address: document.getElementById('owner-address').value.trim()
+            };
+            try {
+                if (id) {
+                    await apiRequest('/owners/' + id, 'PUT', data);
+                    showToast('更新成功');
+                } else {
+                    await apiRequest('/owners', 'POST', data);
+                    showToast('添加成功');
+                }
+                closeModal('owner-modal');
+                loadOwners();
+            } catch (e) {
+                showToast(e.message, true);
+            }
+        }
+
+        async function deleteOwner(id) {
+            if (!confirm('确定删除该鸽主吗？相关鸽子也会被删除。')) return;
+            try {
+                await apiRequest('/owners/' + id, 'DELETE');
+                showToast('删除成功');
+                loadOwners();
+            } catch (e) {
+                showToast(e.message, true);
+            }
+        }
+
+        async function loadPigeons() {
+            try {
+                await loadOwnersForSelect();
+                pigeons = await apiRequest('/pigeons');
+                const tbody = document.querySelector('#pigeons-table tbody');
+                tbody.innerHTML = pigeons.map(p => `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td>${escapeHtml(p.ring_number)}</td>
+                        <td>${p.gender}</td>
+                        <td>${p.plumage}</td>
+                        <td>${p.birth_year}</td>
+                        <td>${escapeHtml(p.owner_name || '-')}</td>
+                        <td>
+                            <button class="btn-sm" onclick="editPigeon(${p.id})">编辑</button>
+                            <button class="btn-sm btn-danger" onclick="deletePigeon(${p.id})">删除</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                showToast(e.message, true);
+            }
+        }
+
+        async function loadOwnersForSelect() {
+            owners = await apiRequest('/owners');
+            const select = document.getElementById('pigeon-owner');
+            select.innerHTML = owners.map(o => `<option value="${o.id}">${escapeHtml(o.nickname)}</option>`).join('');
+        }
+
+        function openPigeonModal() {
+            document.getElementById('pigeon-modal-title').textContent = '新增鸽子';
+            document.getElementById('pigeon-form').reset();
+            document.getElementById('pigeon-id').value = '';
+            loadOwnersForSelect();
+            openModal('pigeon-modal');
+        }
+
+        function editPigeon(id) {
+            const p = pigeons.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('pigeon-modal-title').textContent = '编辑鸽子';
+            document.getElementById('pigeon-id').value = p.id;
+            document.getElementById('pigeon-ring').value = p.ring_number;
+            document.getElementById('pigeon-gender').value = p.gender;
+            document.getElementById('pigeon-plumage').value = p.plumage;
+            document.getElementById('pigeon-year').value = p.birth_year;
+            loadOwnersForSelect().then(() => {
+                document.getElementById('pigeon-owner').value = p.owner_id;
+                openModal('pigeon-modal');
+            });
+        }
+
+        async function savePigeon(e) {
+            e.preventDefault();
+            const id = document.getElementById('pigeon-id').value;
+            const data = {
+                ring_number: document.getElementById('pigeon-ring').value.trim(),
+                gender: document.getElementById('pigeon-gender').value,
+                plumage: document.getElementById('pigeon-plumage').value,
+                birth_year: parseInt(document.getElementById('pigeon-year').value),
+                owner_id: parseInt(document.getElementById('pigeon-owner').value)
+            };
+            try {
+                if (id) {
+                    await apiRequest('/pigeons/' + id, 'PUT', data);
+                    showToast('更新成功');
+                } else {
+                    await apiRequest('/pigeons', 'POST', data);
+                    showToast('添加成功');
+                }
+                closeModal('pigeon-modal');
+                loadPigeons();
+            } catch (e) {
+                showToast(e.message, true);
+            }
+        }
+
+        async function deletePigeon(id) {
+            if (!confirm('确定删除该鸽子吗？')) return;
+            try {
+                await apiRequest('/pigeons/' + id, 'DELETE');
+                showToast('删除成功');
+                loadPigeons();
+            } catch (e) {
+                showToast(e.message, true);
+            }
+        }
+
+        async function loadRaces() {
+            try {
+                races = await apiRequest('/races');
+                const tbody = document.querySelector('#races-table tbody');
+                tbody.innerHTML = races.map(r => `
+                    <tr>
+                        <td>${r.id}</td>
+                        <td>${escapeHtml(r.name)}</td>
+                        <td>${r.release_date}</td>
+                        <td>${escapeHtml(r.release_location)}</td>
+                        <td>${r.distance_km}</td>
+                        <td><span class="status status-${r.status}">${r.status}</span></td>
+                        <td>
+                            <button class="btn-sm" onclick="editRace(${r.id})">编辑</button>
+                            <button class="btn-sm btn-danger" onclick="deleteRace(${r.id})">删除</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                showToast(e.message, true);
+            }
+        }
+
+        function openRaceModal() {
+            document.getElementById('race-modal-title').textContent = '新增赛事';
+            document.getElementById('race-form').reset();
+            document.getElementById('race-id').value = '';
+            document.getElementById('race-status-group').style.display = 'none';
+            openModal('race-modal');
+        }
+
+        function editRace(id) {
+            const r = races.find(x => x.id === id);
+            if (!r) return;
+            document.getElementById('race-modal-title').textContent = '编辑赛事';
+            document.getElementById('race-id').value = r.id;
+            document.getElementById('race-name').value = r.name;
+            document.getElementById('race-date').value = r.release_date;
+            document.getElementById('race-location').value = r.release_location;
+            document.getElementById('race-distance').value = r.distance_km;
+            document.getElementById('race-status').value = r.status;
+            document.getElementById('race-status-group').style.display = 'block';
+            openModal('race-modal');
+        }
+
+        async function saveRace(e) {
+            e.preventDefault();
+            const id = document.getElementById('race-id').value;
+            const data = {
+                name: document.getElementById('race-name').value.trim(),
+                release_date: document.getElementById('race-date').value,
+                release_location: document.getElementById('race-location').value.trim(),
+                distance_km: parseInt(document.getElementById('race-distance').value),
+                status: id ? document.getElementById('race-status').value : '报名中'
+            };
+            try {
+                if (id) {
+                    await apiRequest('/races/' + id, 'PUT', data);
+                    showToast('更新成功');
+                } else {
+                    await apiRequest('/races', 'POST', data);
+                    showToast('添加成功');
+                }
+                closeModal('race-modal');
+                loadRaces();
+            } catch (e) {
+                showToast(e.message, true);
+            }
+        }
+
+        async function deleteRace(id) {
+            if (!confirm('确定删除该赛事吗？')) return;
+            try {
+                await apiRequest('/races/' + id, 'DELETE');
+                showToast('删除成功');
+                loadRaces();
+            } catch (e) {
+                showToast(e.message, true);
+            }
+        }
+
+        async function initRegistrationTab() {
+            await loadRacesForSelect('race-select-reg');
+            loadRegistrations();
+        }
+
+        async function loadRacesForSelect(selectId) {
+            races = await apiRequest('/races');
+            const select = document.getElementById(selectId);
+            if (selectId === 'race-select-reg') {
+                const openRaces = races.filter(r => r.status === '报名中');
+                select.innerHTML = openRaces.map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('');
+            } else {
+                select.innerHTML = races.map(r => `<option value="${r.id}">${escapeHtml(r.name)} (${r.status})</option>`).join('');
+            }
+            if (races.length > 0) {
+                if (selectId === 'race-select-reg') {
+                    const openRaces = races.filter(r => r.status === '报名中');
+                    if (openRaces.length > 0) select.value = openRaces[0].id;
+                } else {
+                    select.value = races[0].id;
+                }
+            }
+        }
+
+        async function loadRegistrations() {
+            const raceId = document.getElementById('race-select-reg').value;
+            if (!raceId) {
+                document.querySelector('#registrations-table tbody').innerHTML = '<tr><td colspan="7" class="empty">暂无报名中赛事</td></tr>';
+                return;
+            }
+            try {
+                const regs = await apiRequest(`/races/${raceId}/registrations`);
+                const tbody = document.querySelector('#registrations-table tbody');
+                if (regs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="empty">暂无报名记录</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = regs.map(r => `
+                    <tr>
+                        <td>${r.id}</td>
+                        <td>${escapeHtml(r.ring_number)}</td>
+                        <td>${r.gender}</td>
+                        <td>${r.plumage}</td>
+                        <td>${escapeHtml(r.owner_name)}</td>
+                        <td>${escapeHtml(r.phone)}</td>
+                        <td>
+                            <button class="btn-sm btn-danger" onclick="deleteRegistration(${r.id})">取消报名</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                showToast(e.message, true);
+            }
+        }
+
+        async function openRegistrationModal() {
+            await loadRacesForSelect('reg-race');
+            pigeons = await apiRequest('/pigeons');
+            const select = document.getElementById('reg-pigeon');
+            select.innerHTML = pigeons.map(p => `<option value="${p.id}">${escapeHtml(p.ring_number)} - ${escapeHtml(p.owner_name || '')}</option>`).join('');
+            openModal('registration-modal');
+        }
+
+        async function saveRegistration(e) {
+            e.preventDefault();
+            const raceId = document.getElementById('reg-race').value;
+            const pigeonId = document.getElementById('reg-pigeon').value;
+            try {
+                await apiRequest(`/races/${raceId}/registrations`, 'POST', { pigeon_id: parseInt(pigeonId) });
+                showToast('报名成功');
+                closeModal('registration-modal');
+                loadRegistrations();
+            } catch (e) {
+                showToast(e.message, true);
+            }
+        }
+
+        async function deleteRegistration(id) {
+            if (!confirm('确定取消该报名吗？')) return;
+            try {
+                await apiRequest('/registrations/' + id, 'DELETE');
+                showToast('取消报名成功');
+                loadRegistrations();
+            } catch (e) {
+                showToast(e.message, true);
+            }
+        }
+
+        async function initResultTab() {
+            await loadRacesForSelect('race-select-result');
+            loadResultsForEntry();
+        }
+
+        async function loadResultsForEntry() {
+            const raceId = document.getElementById('race-select-result').value;
+            if (!raceId) return;
+            try {
+                const results = await apiRequest(`/races/${raceId}/results`);
+                const tbody = document.querySelector('#results-table tbody');
+                if (results.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="empty">暂无成绩记录</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = results.map(r => `
+                    <tr>
+                        <td>${r.rank}</td>
+                        <td>${escapeHtml(r.ring_number)}</td>
+                        <td>${r.gender}</td>
+                        <td>${r.plumage}</td>
+                        <td>${escapeHtml(r.owner_name)}</td>
+                        <td>${r.homing_time_seconds}</td>
+                        <td>${r.speed_m_per_min}</td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                showToast(e.message, true);
+            }
+        }
+
+        async function openResultModal() {
+            await loadRacesForSelect('result-race');
+            await loadRegistrationsForResult();
+            openModal('result-modal');
+        }
+
+        async function loadRegistrationsForResult() {
+            const raceId = document.getElementById('result-race').value;
+            if (!raceId) return;
+            try {
+                const regs = await apiRequest(`/races/${raceId}/registrations`);
+                const results = await apiRequest(`/races/${raceId}/results`);
+                const resultRegIds = results.map(r => r.registration_id);
+                const availableRegs = regs.filter(r => !resultRegIds.includes(r.id));
+                const select = document.getElementById('result-registration');
+                select.innerHTML = availableRegs.map(r => 
+                    `<option value="${r.id}">${escapeHtml(r.ring_number)} - ${escapeHtml(r.owner_name)}</option>`
+                ).join('');
+            } catch (e) {
+                showToast(e.message, true);
+            }
+        }
+
+        async function saveResult(e) {
+            e.preventDefault();
+            const raceId = document.getElementById('result-race').value;
+            const regId = document.getElementById('result-registration').value;
+            const time = document.getElementById('result-time').value;
+            try {
+                const result = await apiRequest(`/races/${raceId}/results`, 'POST', {
+                    registration_id: parseInt(regId),
+                    homing_time_seconds: parseInt(time)
+                });
+                showToast(`成绩录入成功，速度：${result.speed_m_per_min} 米/分`);
+                closeModal('result-modal');
+                loadResultsForEntry();
+            } catch (e) {
+                showToast(e.message, true);
+            }
+        }
+
+        async function initRankingTab() {
+            await loadRacesForSelect('race-select-rank');
+            loadRanking();
+        }
+
+        async function loadRanking() {
+            const raceId = document.getElementById('race-select-rank').value;
+            if (!raceId) return;
+            try {
+                const results = await apiRequest(`/races/${raceId}/results`);
+                const tbody = document.querySelector('#ranking-table tbody');
+                if (results.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="8" class="empty">暂无成绩记录</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = results.map(r => `
+                    <tr class="${r.rank <= 3 ? 'rank-top' : ''}">
+                        <td><span class="rank-badge rank-${r.rank}">${r.rank}</span></td>
+                        <td>${escapeHtml(r.ring_number)}</td>
+                        <td>${r.gender}</td>
+                        <td>${r.plumage}</td>
+                        <td>${escapeHtml(r.owner_name)}</td>
+                        <td>${escapeHtml(r.phone)}</td>
+                        <td>${r.homing_time_seconds}</td>
+                        <td>${r.speed_m_per_min}</td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                showToast(e.message, true);
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        loadOwners();
+        loadPigeons();
+        loadRaces();
+    </script>
+</body>
+</html>
