@@ -197,6 +197,10 @@ class Handler(BaseHTTPRequestHandler):
                 required = ['ring_number', 'gender', 'plumage', 'birth_year', 'owner_id']
                 if not all(k in data for k in required):
                     raise ValueError('缺少必填字段')
+                if data['gender'] not in ('雄', '雌'):
+                    raise ValueError('性别必须为"雄"或"雌"')
+                if data['plumage'] not in ('灰', '白', '花', '黑', '绛'):
+                    raise ValueError('羽色必须为"灰"、"白"、"花"、"黑"或"绛"')
                 pid = query_db(
                     'INSERT INTO pigeons (ring_number, gender, plumage, birth_year, owner_id) VALUES (?, ?, ?, ?, ?)',
                     (data['ring_number'], data['gender'], data['plumage'],
@@ -295,6 +299,10 @@ class Handler(BaseHTTPRequestHandler):
                 required = ['ring_number', 'gender', 'plumage', 'birth_year', 'owner_id']
                 if not all(k in data for k in required):
                     raise ValueError('缺少必填字段')
+                if data['gender'] not in ('雄', '雌'):
+                    raise ValueError('性别必须为"雄"或"雌"')
+                if data['plumage'] not in ('灰', '白', '花', '黑', '绛'):
+                    raise ValueError('羽色必须为"灰"、"白"、"花"、"黑"或"绛"')
                 rows = query_db(
                     'UPDATE pigeons SET ring_number = ?, gender = ?, plumage = ?, birth_year = ?, owner_id = ? WHERE id = ?',
                     (data['ring_number'], data['gender'], data['plumage'],
